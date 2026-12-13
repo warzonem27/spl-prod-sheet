@@ -1,0 +1,112 @@
+{
+ "team": [
+  {
+   "id": "malhussain",
+   "name": "محمد"
+  },
+  {
+   "id": "mibrahim",
+   "name": "معتز"
+  },
+  {
+   "id": "hmatari",
+   "name": "حسين"
+  },
+  {
+   "id": "ashulhub",
+   "name": "الشلهوب"
+  },
+  {
+   "id": "amarghalani",
+   "name": "مرغلاني"
+  }
+ ],
+ "shoots": [
+  {
+   "id": "barrow-shoot",
+   "title": "يوم مع موسى بارو",
+   "date": "2026-12-15",
+   "who": [
+    "mibrahim",
+    "ashulhub"
+   ],
+   "loc": "الدمام",
+   "call": "",
+   "details": "",
+   "status": "todo",
+   "color": ""
+  },
+  {
+   "id": "fantasy-shoot-1",
+   "title": "اعلان الفانتزي - بروفا",
+   "date": "2026-12-29",
+   "who": [
+    "hmatari",
+    "mibrahim",
+    "ashulhub",
+    "malhussain"
+   ],
+   "loc": "Riyadh",
+   "call": "",
+   "details": "2-day shoot, 29–30 Dec",
+   "status": "todo",
+   "color": "#7bd148"
+  },
+  {
+   "id": "fantasy-shoot-2",
+   "title": "اعلان الفانتزي",
+   "date": "2026-12-30",
+   "who": [
+    "hmatari",
+    "mibrahim",
+    "ashulhub",
+    "malhussain"
+   ],
+   "loc": "Riyadh",
+   "call": "",
+   "details": "2-day shoot, 29–30 Dec",
+   "status": "todo",
+   "color": "#7bd148"
+  },
+  {
+   "id": "mxm028mnmyyx4",
+   "title": "يوم مع ديمارل",
+   "date": "2026-12-07",
+   "who": [
+    "amarghalani",
+    "hmatari"
+   ],
+   "loc": "جدة",
+   "call": "",
+   "details": "",
+   "status": "todo",
+   "color": ""
+  },
+  {
+   "id": "mxm09adpo2e07",
+   "title": "جامعة نورة",
+   "date": "2026-12-14",
+   "who": [
+    "ashulhub"
+   ],
+   "loc": "الرياض",
+   "call": "",
+   "details": "",
+   "status": "todo",
+   "color": ""
+  },
+  {
+   "id": "rehla-mona-shoot",
+   "title": "رحلة المباراة",
+   "date": "2026-12-17",
+   "who": [
+    "amarghalani"
+   ],
+   "loc": "الرياض",
+   "call": "",
+   "details": "",
+   "status": "todo",
+   "color": ""
+  }
+ ]
+}

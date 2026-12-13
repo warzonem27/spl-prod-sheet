@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPL prod sheet</title>
+<meta name="description" content="SPL production shooting schedule">
+<link rel="icon" type="image/png" href="spl-logo.png">
+<link rel="apple-touch-icon" href="spl-logo.png">
+<style>
+@font-face{font-family:"Lama Sans";src:url(fonts/LamaSans-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url(fonts/LamaSans-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url(fonts/LamaSans-SemiBold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url(fonts/LamaSans-Bold.woff) format("woff");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#9b9b9b;--soft:#161616;--line:#2a2a2a;--acc:#ffe600;--red:#ff5a5f;--blue:#7b93ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Lama Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;color:var(--ink)}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600;background:var(--soft)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:24px 20px}
+.brand{display:flex;gap:16px;align-items:center}
+.brand img{width:clamp(48px,7vw,64px);height:auto;flex:none}
+header h1{font-size:clamp(32px,5vw,48px)}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#sync{font-size:14px;color:var(--mute)}
+#adminBtn{background:none;border:1px solid var(--line);font-weight:500;font-size:14px;min-height:36px;color:var(--mute)}
+#adminBtn.on{background:var(--acc);color:#111;border-color:var(--acc)}
+
+/* calendar */
+#cal{padding-top:20px;padding-bottom:24px}
+.cal-h{display:flex;align-items:center;gap:8px;padding:8px 0 12px;border-bottom:2px solid var(--ink)}
+.cal-h h2{font-size:clamp(22px,3vw,30px);flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line)}
+.dow{font-size:13px;color:var(--mute);padding:8px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day{min-height:120px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px}
+.admin .day{cursor:pointer}
+.day.out{background:var(--soft)}.day.out .n{opacity:.45}
+.day .n{font-size:14px;font-weight:600;width:28px;height:28px;display:grid;place-items:center;border-radius:99px;flex:none}
+.day.now .n{background:var(--acc);color:#111}
+.day.drop{outline:2px dashed var(--blue);outline-offset:-3px}
+.ev{font-size:13px;line-height:1.25;padding:4px 6px;border-radius:5px;overflow:hidden;border:0;min-height:0;text-align:start;font-weight:500;background:#fff;color:#111;display:block;width:100%;cursor:pointer}
+.admin .ev{cursor:grab}
+.ev[data-s=done] .tt{text-decoration:line-through}
+.ev .tt{display:block;font-weight:600}
+.ev b{display:block;font-weight:400;font-size:12px;opacity:.7;margin-top:3px}
+.ev .lc{display:flex;gap:3px;align-items:center;font-style:normal;font-size:11px;opacity:.6;margin-top:auto;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .lc svg{width:11px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2}
+.day.has{padding:0;gap:0}
+.day.has .n{margin:4px 4px 0}
+.day.has .ev{flex:1 0 auto;border-radius:0;padding:6px 8px;font-size:14px;line-height:1.3;display:flex;flex-direction:column;min-height:32px;text-align:right}
+.day.has .ev .tt,.day.has .ev b{text-align:right}
+.day.has .ev .lc{align-self:flex-start;direction:ltr}
+.day.has .ev+.ev{border-top:1px solid #0003}
+.more{font-size:12px;color:inherit;opacity:.7;background:none;min-height:24px;padding:0 6px;text-align:start;font-weight:500}
+#undated{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#undated h3{font-size:15px;font-weight:600;width:100%;margin:0 0 2px;color:var(--mute)}
+#undated .ev{width:auto;max-width:100%;font-size:14px;padding:6px 10px}
+#undated .ev .lc{display:inline-flex;margin:0;padding:4px 0 0}
+@media(max-width:700px){.day{min-height:72px}.day.has .ev{font-size:11px;padding:3px 4px}.ev b,.ev .lc{display:none!important}.dow{padding:6px 2px;text-align:center}}
+
+/* filters */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:4px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{font-weight:500;padding:0 14px;min-height:36px;border-radius:99px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{width:200px}
+
+/* add form */
+.add{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:16px}
+.add form{display:grid;grid-template-columns:minmax(0,3fr) repeat(3,minmax(0,1fr)) auto;gap:8px}
+.add button[type=submit]{background:var(--acc);color:#111}
+@media(max-width:900px){.add form{grid-template-columns:repeat(2,minmax(0,1fr))}.add form>:first-child{grid-column:1/-1}}
+.pk{position:relative}
+.pk summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pk summary::-webkit-details-marker{display:none}.pk summary.none{color:var(--mute)}
+.pkl{position:absolute;z-index:6;top:calc(100% + 4px);left:0;min-width:220px;background:#0d0d0d;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #000a;padding:6px}
+.pkl label{display:flex;gap:10px;align-items:center;min-height:40px;padding:0 8px;border-radius:6px;cursor:pointer}
+.pkl label:hover{background:var(--soft)}
+.pkl input{min-height:0;width:18px;height:18px}
+
+/* team */
+.team{padding-block:20px 40px}
+.team summary{cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center}
+.mem{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.4fr) 44px;gap:8px;margin-top:8px;align-items:center}
+.team form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.4fr) auto;gap:8px;margin-top:12px}
+.team form button{background:var(--ink);color:var(--bg)}
+.del{background:none;color:var(--mute);padding:0;font-size:20px;font-weight:400}
+.del:hover{color:var(--red)}
+@media(max-width:700px){.mem,.team form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* shoot page */
+#ed{position:fixed;inset:0;background:#000;z-index:10;overflow:auto}
+#ed .bar{position:sticky;top:0;background:#000;border-bottom:1px solid var(--line);z-index:1}
+#ed .bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+#ed .bar img{width:36px;height:auto}
+#ed .card{max-width:760px;margin:0 auto;padding:32px 20px 64px;display:grid;gap:18px}
+#ed h2{font-size:clamp(26px,4vw,40px)}
+#ed .tin{font-size:clamp(26px,4vw,40px);font-weight:600;line-height:1.1;border-color:transparent;background:none;padding-inline:0;width:100%}
+#ed .tin:hover,#ed .tin:focus{border-color:var(--line);padding-inline:10px}
+#ed .meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:15px}
+#ed .meta span{background:var(--soft);border-radius:99px;padding:4px 12px}
+#ed label.f,#ed .f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#ed .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ed input,#ed select,#ed textarea{width:100%}
+#ed textarea{line-height:1.5;resize:vertical;min-height:180px}
+#ed .dt{white-space:pre-wrap;color:var(--ink);font-size:17px;background:var(--soft);border-radius:10px;padding:14px 16px}
+#ed .ppl{display:flex;flex-wrap:wrap;gap:6px}
+#ed .ppl label,#ed .ppl span{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:99px;padding:0 14px;min-height:40px;color:var(--ink);font-size:15px}
+#ed .ppl label{cursor:pointer}
+#ed .ppl label:has(input:checked){background:var(--acc);color:#111}
+#ed .ppl input{width:16px;height:16px;min-height:0}
+#ed .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ed .swb{width:40px;height:40px;min-height:0;padding:0;border-radius:10px;border:2px solid transparent;position:relative;display:grid;place-items:center;cursor:pointer}
+#ed .swb.on{border-color:#fff;box-shadow:0 0 0 2px #000 inset}
+#ed .swb.auto{width:auto;padding:0 12px;background:var(--soft);font-size:14px;font-weight:500}
+#ed .swb.cu{background:var(--soft);font-size:20px;color:var(--mute)}
+#ed .swb.cu input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;min-height:0;padding:0}
+#ed .act{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+#ed .dl{background:none;color:var(--red);border:1px solid var(--line)}
+#ed .ok{background:var(--acc);color:#111}
+
+/* admin dialog + toast */
+#login{position:fixed;inset:0;background:#000c;z-index:20;display:grid;place-items:center;padding:16px}
+#login .box{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;width:min(480px,100%);padding:24px;display:grid;gap:12px}
+#login h2{font-size:22px}
+#login p{margin:0;color:var(--mute);font-size:15px}
+#login .row{display:flex;gap:8px;justify-content:flex-end}
+#login .go{background:var(--acc);color:#111}
+#lErr{color:var(--red);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px)}
+#toast a,#toast button{background:var(--acc);color:#111;min-height:36px;border-radius:8px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+#toast #tWa{background:#25d366}#toast #tMail{background:#000;color:#fff}
+#toast .x{background:none;color:var(--bg);padding:0 8px;font-size:18px}
+@media(max-width:600px){#toast{left:12px;right:12px;transform:none;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="brand"><img src="spl-logo.png" alt="SPL" width="64" height="70"><h1>SPL prod sheet</h1></div>
+  <div class="hr"><span id="sync">Loading…</span><button id="adminBtn">Admin</button></div>
+</div></header>
+
+<section class="wrap" id="cal">
+  <div class="cal-h"><h2 id="calT"></h2><button id="calPrev" aria-label="Previous month">‹</button><button id="calNow">Today</button><button id="calNext" aria-label="Next month">›</button></div>
+  <div class="grid" id="calG"></div>
+  <div id="undated"></div>
+  <p class="note" id="calNote">Click a shoot to see its details.</p>
+</section>
+
+<section class="wrap tools" aria-label="Filters">
+  <div class="chips" id="people"></div>
+  <input id="q" type="search" placeholder="Search shoots" aria-label="Search shoots">
+</section>
+
+<section class="add" id="addSec" hidden><div class="wrap">
+  <form id="addForm" autocomplete="off">
+    <input id="fTitle" placeholder="New shoot, e.g. Stadium BTS" aria-label="Shoot" required>
+    <details class="pk" id="fWhoBox"><summary id="fWhoSum" class="none">Assign crew</summary><div class="pkl" id="fWhoList"></div></details>
+    <input id="fLoc" placeholder="Location" aria-label="Location">
+    <input id="fDue" type="date" aria-label="Shoot date">
+    <button type="submit">Add shoot</button>
+  </form>
+</div></section>
+
+<section class="wrap team" id="teamSec" hidden>
+  <details id="teamBox">
+    <summary>Team members</summary>
+    <div id="members"></div>
+    <form id="memForm" autocomplete="off">
+      <input id="mName" placeholder="Name" aria-label="Name" required>
+      <input id="mEmail" type="email" placeholder="Email (this device only)" aria-label="Email">
+      <input id="mPhone" type="tel" placeholder="WhatsApp (this device only)" aria-label="WhatsApp number">
+      <button type="submit">Add person</button>
+    </form>
+    <p class="note">Names are public on the site. Emails and WhatsApp numbers stay in this browser only and are used for the Email and WhatsApp buttons when you assign someone.</p>
+  </details>
+</section>
+
+<div id="ed" hidden role="dialog" aria-modal="true" aria-label="Shoot"><div class="bar"><div class="wrap"><button data-close>← Calendar</button><img src="spl-logo.png" alt="" width="36" height="39"></div></div><div class="card" id="edc"></div></div>
+
+<div id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lT"><form class="box" id="lForm">
+  <h2 id="lT">Admin editing</h2>
+  <p>Paste your GitHub access key to edit the sheet on this browser. It stays on this device only. See the setup guide for how to make one.</p>
+  <input id="lTok" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="GitHub access key">
+  <span id="lErr"></span>
+  <div class="row"><button type="button" id="lCancel">Cancel</button><button class="go" type="submit">Unlock editing</button></div>
+</form></div>
+
+<div id="toast" role="status"><span id="tMsg"></span><a id="tMail" target="_blank" rel="noopener">Email</a><a id="tWa" target="_blank" rel="noopener">WhatsApp</a><button class="x" id="tX" aria-label="Close">×</button></div>
+
+<script>
+{
+/* ---------- settings ---------- */
+// Leave empty to detect automatically on GitHub Pages (https://OWNER.github.io/REPO/).
+// If you use a custom domain, set it like "your-username/spl-prod-sheet".
+const REPO_OVERRIDE = "";
+const DATA_FILE = "data.json";
+
+const STATUS=[["todo","Not started"],["doing","Working on it"],["review","In review"],["stuck","Stuck"],["done","Done"]];
+const COLORS=["#ffe600","#ff8a00","#ff5a5f","#ff4fa3","#a259ff","#5b7cfa","#2ec5ff","#20c997","#7bd148","#8c8c8c"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const okc=c=>/^#[0-9a-f]{6}$/i.test(c||"");
+const col=t=>okc(t.color)?t.color:"#ffffff";
+const tc=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#111":"#fff"};
+const today=()=>ymd(new Date());
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let data={team:[],shoots:[]},sha=null,admin=false,token=ls.get("spl-token",""),who="all",cm=new Date(),edId=null,dirty=false,saving=false,saveT=null;
+cm=new Date(cm.getFullYear(),cm.getMonth(),1);
+const contacts=ls.get("spl-contacts",{});
+const exp=new Set();
+
+function repo(){
+  if(REPO_OVERRIDE)return REPO_OVERRIDE;
+  const h=location.hostname;if(!h.endsWith(".github.io"))return"";
+  const owner=h.split(".")[0],seg=location.pathname.split("/").filter(Boolean)[0];
+  return owner+"/"+(seg&&!seg.includes(".")?seg:h);
+}
+const name=id=>data.team.find(m=>m.id===id)?.name||"";
+const ws=t=>(t.who||[]).filter(id=>data.team.some(m=>m.id===id));
+const crew=t=>{const n=ws(t).map(id=>name(id).split(" ")[0]);return n.join(n.some(x=>/[؀-ۿ]/.test(x))?"، ":", ")};
+const findS=id=>data.shoots.find(s=>s.id===id);
+
+/* ---------- loading & saving ---------- */
+const b64e=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  const r=await fetch(`https://api.github.com/repos/${repo()}${path}`,{...opt,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(!r.ok){const e=new Error("GitHub "+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+function clean(d){return{team:Array.isArray(d.team)?d.team:[],shoots:Array.isArray(d.shoots)?d.shoots:[]}}
+async function loadPublic(){
+  const r=await fetch(DATA_FILE+"?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("data "+r.status);
+  return clean(await r.json());
+}
+async function loadAdmin(){
+  const j=await gh(`/contents/${DATA_FILE}?t=${Date.now()}`);
+  sha=j.sha;return clean(JSON.parse(b64d(j.content)));
+}
+async function refresh(){
+  try{data=admin?await loadAdmin():await loadPublic();setSync(admin?"Editing · saved to GitHub":"Updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));render();route()}
+  catch(e){setSync(admin&&e.status===401?"Admin key not valid":"Couldn't load the sheet");if(admin&&e.status===401)lock()}
+}
+function setSync(t){$("sync").textContent=t}
+function changed(){dirty=true;setSync("Unsaved changes…");clearTimeout(saveT);saveT=setTimeout(save,1200);render()}
+async function save(){
+  if(!admin||!dirty)return;if(saving){clearTimeout(saveT);saveT=setTimeout(save,800);return}
+  saving=true;dirty=false;setSync("Saving…");
+  const body=JSON.stringify({message:"Update shoots",content:b64e(JSON.stringify(data,null,1)),sha});
+  try{const j=await gh(`/contents/${DATA_FILE}`,{method:"PUT",body});sha=j.content.sha;setSync("Saved · live for everyone in about a minute")}
+  catch(e){
+    if(e.status===409||e.status===422){try{const j=await gh(`/contents/${DATA_FILE}?t=${Date.now()}`);sha=j.sha;dirty=true;saving=false;return save()}catch(_){}}
+    dirty=true;setSync(e.status===401||e.status===403?"Save failed: check your admin key":"Save failed, retrying…");if(e.status!==401&&e.status!==403){clearTimeout(saveT);saveT=setTimeout(save,5000)}
+  }
+  saving=false;
+}
+addEventListener("beforeunload",e=>{if(dirty||saving){e.preventDefault();e.returnValue=""}});
+
+/* ---------- admin ---------- */
+async function unlock(tok){
+  token=tok;
+  try{const r=await gh("");if(!r.permissions?.push)throw Object.assign(new Error("no push"),{status:403});
+    admin=true;ls.set("spl-token",tok);applyMode();await refresh();return true}
+  catch(e){admin=false;token="";applyMode();return e.status===401?"That key isn't valid.":e.status===404?"Can't find the repository "+(repo()||"(not on GitHub Pages)")+" with this key.":e.status===403?"This key can't edit the repository.":"Couldn't reach GitHub."}
+}
+function lock(){admin=false;token="";ls.del("spl-token");applyMode();refresh()}
+function applyMode(){
+  document.body.classList.toggle("admin",admin);
+  $("addSec").hidden=$("teamSec").hidden=!admin;
+  $("adminBtn").textContent=admin?"Editing · Lock":"Admin";$("adminBtn").classList.toggle("on",admin);
+  $("calNote").textContent=admin?"Click a shoot to edit it. Drag a shoot to another day to change its date. Click an empty part of a day to add a shoot on that date.":"Click a shoot to see its details.";
+}
+$("adminBtn").addEventListener("click",()=>{if(admin){lock();return}if(!repo()){flash("Editing works once the site is on GitHub Pages.");return}$("lErr").textContent="";$("login").hidden=false;$("lTok").focus()});
+$("lCancel").addEventListener("click",()=>$("login").hidden=true);
+$("lForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("lTok").value.trim();if(!t)return;$("lErr").textContent="Checking…";const r=await unlock(t);if(r===true){$("login").hidden=true;$("lTok").value=""}else $("lErr").textContent=r});
+
+/* ---------- render ---------- */
+function render(){
+  if(document.activeElement?.closest?.("#members"))return;
+  const t0=today();
+  const cnt=id=>data.shoots.filter(t=>t.status!=="done"&&ws(t).includes(id)).length;
+  if(who!=="all"&&!data.team.some(m=>m.id===who))who="all";
+  $("people").innerHTML=[["all","Everyone"],...data.team.map(m=>[m.id,m.name])].map(([id,l])=>`<button class="chip" data-who="${esc(id)}" aria-pressed="${who===id}">${esc(l)}</button>`).join("");
+  const q=$("q").value.trim().toLowerCase();
+  const vis=data.shoots.filter(t=>(who==="all"||ws(t).includes(who))&&(!q||[t.title,t.loc,t.details,crew(t)].join(" ").toLowerCase().includes(q)));
+
+  const y=cm.getFullYear(),m=cm.getMonth();
+  $("calT").textContent=cm.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  const start=new Date(y,m,1-new Date(y,m,1).getDay());
+  const weeks=Math.ceil((new Date(y,m+1,0).getDate()+new Date(y,m,1).getDay())/7);
+  let h=[...Array(7)].map((_,i)=>`<div class="dow">${new Date(2024,0,7+i).toLocaleDateString("en-GB",{weekday:"short"})}</div>`).join("");
+  for(let i=0;i<weeks*7;i++){
+    const dd=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(dd);
+    const list=vis.filter(t=>t.date===k).sort((a,b)=>(a.status==="done")-(b.status==="done"));
+    const shown=exp.has(k)?list:list.slice(0,3),c0=shown.length?col(shown[0]):null;
+    h+=`<div class="day${dd.getMonth()!==m?" out":""}${k===t0?" now":""}${c0?" has":""}" data-d="${k}"${c0?` style="background:${c0};color:${tc(c0)}"`:""}><span class="n">${dd.getDate()}</span>${shown.map(chip).join("")}${list.length>3?`<button class="more" data-more="${k}">${exp.has(k)?"Show less":`+${list.length-3} more`}</button>`:""}</div>`;
+  }
+  $("calG").innerHTML=h;
+  const nd=vis.filter(t=>!t.date&&t.status!=="done");
+  $("undated").innerHTML=nd.length?`<h3>No shoot date yet (${nd.length})${admin?" · drag onto a day to schedule":""}</h3>`+nd.map(chip).join(""):"";
+
+  const keep=pickVal();
+  $("fWhoList").innerHTML=data.team.length?data.team.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"${keep.includes(m.id)?" checked":""}> ${esc(m.name)}</label>`).join(""):'<span class="note" style="padding:8px">Add people under Team members</span>';
+  pickSum();
+  $("members").innerHTML=data.team.map(m=>{const c=contacts[m.id]||{};return`<div class="mem" data-id="${esc(m.id)}"><input value="${esc(m.name)}" data-f="name" aria-label="Name"><input type="email" value="${esc(c.email||"")}" data-f="email" placeholder="Email" aria-label="Email"><input type="tel" value="${esc(c.phone||"")}" data-f="phone" placeholder="WhatsApp" aria-label="WhatsApp number"><button class="del" data-mdel aria-label="Remove ${esc(m.name)}">×</button></div>`}).join("");
+  $("teamBox").querySelector("summary").textContent=`Team members (${data.team.length})`;
+  if(edId&&!$("ed").hidden&&!$("ed").contains(document.activeElement))fillEd();
+}
+function chip(t){
+  const nm=crew(t),c=col(t);
+  return`<button class="ev" draggable="${admin}" data-id="${esc(t.id)}" data-s="${esc(t.status)}" style="background:${c};color:${tc(c)}" title="${esc(t.title)}${nm?" · "+esc(nm):""}${t.loc?" · "+esc(t.loc):""}"><span class="tt" dir="auto">${esc(t.title)}</span>${nm?`<b dir="auto">${esc(nm)}</b>`:""}${t.loc?`<i class="lc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(t.loc)}</i>`:""}</button>`;
+}
+
+/* ---------- shoot page ---------- */
+function route(){const m=/^#shoot-([A-Za-z0-9-]+)$/.exec(location.hash);if(m&&findS(m[1]))openEd(m[1]);else if(!$("ed").hidden)hideEd()}
+addEventListener("hashchange",route);
+function goTo(id){const t=findS(id);if(!t)return;if(t.date){const d=pd(t.date);cm=new Date(d.getFullYear(),d.getMonth(),1);render()}
+  if(location.hash!=="#shoot-"+id)location.hash="shoot-"+id;else openEd(id)}
+function openEd(id){edId=id;fillEd();$("ed").hidden=false;$("ed").scrollTop=0;document.body.style.overflow="hidden"}
+function closeEd(){if(location.hash.startsWith("#shoot-"))history.pushState("",document.title,location.pathname+location.search);hideEd()}
+function hideEd(){if($("ed").contains(document.activeElement))document.activeElement.blur();$("ed").hidden=true;edId=null;document.body.style.overflow="";render()}
+function fillEd(){
+  const t=findS(edId);if(!t){hideEd();return}
+  const st=STATUS.find(x=>x[0]===t.status)?.[1]||"";
+  const dateTxt=t.date?pd(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"No shoot date yet";
+  const meta=`<div class="meta"><span>${esc(st)}</span><span>${esc(dateTxt)}</span>${t.call?`<span>Call ${esc(t.call)}</span>`:""}${t.loc?`<span dir="auto">${esc(t.loc)}</span>`:""}</div>`;
+  if(!admin){
+    $("edc").innerHTML=`<h2 dir="auto">${esc(t.title)}</h2>${meta}
+<div class="f">Crew<div class="ppl">${ws(t).map(id=>`<span dir="auto">${esc(name(id))}</span>`).join("")||'<span>Not assigned yet</span>'}</div></div>
+${t.details?`<div class="f">Details<div class="dt" dir="auto">${esc(t.details)}</div></div>`:""}
+<div class="act"><span></span><button class="ok" data-close>Back to calendar</button></div>`;return}
+  const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${k===v?" selected":""}>${l}</option>`).join("");
+  $("edc").innerHTML=`<input class="tin" data-f="title" value="${esc(t.title)}" aria-label="Shoot name" dir="auto">${meta}
+<div class="two"><label class="f">Location<input data-f="loc" value="${esc(t.loc||"")}" placeholder="e.g. Kingdom Arena, Riyadh" dir="auto"></label><label class="f">Call time<input type="time" data-f="call" value="${esc(t.call||"")}"></label></div>
+<label class="f">Details<textarea data-f="details" rows="8" placeholder="Brief, shot list, equipment, contacts, links…" dir="auto">${esc(t.details||"")}</textarea></label>
+<div class="f">Crew<div class="ppl">${data.team.map(m=>`<label><input type="checkbox" data-as="${esc(m.id)}"${ws(t).includes(m.id)?" checked":""}>${esc(m.name)}</label>`).join("")}</div></div>
+<div class="f">Colour on the calendar<div class="sw"><button class="swb auto${okc(t.color)?"":" on"}" data-c="">Default</button>${COLORS.map(c=>`<button class="swb${t.color===c?" on":""}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}<label class="swb cu${okc(t.color)&&!COLORS.includes(t.color)?" on":""}" aria-label="Custom colour" style="${okc(t.color)&&!COLORS.includes(t.color)?"background:"+t.color:""}">+<input type="color" data-cc value="${okc(t.color)?t.color:"#ffe600"}"></label></div></div>
+<div class="two"><label class="f">Shoot date<input type="date" data-f="date" value="${esc(t.date||"")}"></label><label class="f">Status<select data-f="status">${sel(STATUS,t.status)}</select></label></div>
+<div class="act"><button class="dl" data-dl>Delete shoot</button><button class="ok" data-close>Back to calendar</button></div>`;
+}
+$("ed").addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")){closeEd();return}
+  const t=findS(edId);if(!t||!admin)return;
+  const sw=e.target.closest("[data-c]");if(sw){t.color=sw.dataset.c;changed();fillEd();return}
+  if(e.target.closest("[data-dl]")){data.shoots=data.shoots.filter(x=>x.id!==t.id);changed();closeEd()}
+});
+$("ed").addEventListener("change",e=>{
+  const t=findS(edId);if(!t||!admin)return;
+  if(e.target.dataset.cc!==undefined){t.color=e.target.value;changed();fillEd();return}
+  if(e.target.dataset.as){const id=e.target.dataset.as,cur=ws(t);t.who=e.target.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id);changed();if(e.target.checked)notify(t,[id]);return}
+  const f=e.target.dataset.f;if(!f)return;let v=e.target.value;
+  if(f==="title"){v=v.trim();if(!v){e.target.value=t.title;return}}if(f==="loc")v=v.trim();
+  t[f]=v;changed();
+});
+let dT;$("ed").addEventListener("input",e=>{if(e.target.dataset.f!=="details"||!admin)return;const t=findS(edId),v=e.target.value;clearTimeout(dT);if(t)dT=setTimeout(()=>{if(t.details!==v){t.details=v;changed()}},800)});
+$("ed").addEventListener("keydown",e=>{if(e.key==="Escape")closeEd();if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox")e.target.blur()});
+
+/* ---------- calendar events ---------- */
+const shift=n=>{cm=new Date(cm.getFullYear(),cm.getMonth()+n,1);render()};
+$("calPrev").addEventListener("click",()=>shift(-1));
+$("calNext").addEventListener("click",()=>shift(1));
+$("calNow").addEventListener("click",()=>{const d=new Date();cm=new Date(d.getFullYear(),d.getMonth(),1);render()});
+$("cal").addEventListener("click",e=>{
+  const mo=e.target.closest("[data-more]");if(mo){const k=mo.dataset.more;exp.has(k)?exp.delete(k):exp.add(k);render();return}
+  const ev=e.target.closest(".ev");if(ev){goTo(ev.dataset.id);return}
+  const d=e.target.closest(".day");
+  if(d&&admin){$("fDue").value=d.dataset.d;$("addForm").scrollIntoView({block:"center",behavior:"smooth"});$("fTitle").focus({preventScroll:true})}
+});
+let dragId=null;
+$("cal").addEventListener("dragstart",e=>{const ev=e.target.closest(".ev");if(ev&&admin){dragId=ev.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}});
+$("cal").addEventListener("dragover",e=>{const d=e.target.closest(".day");if(d&&dragId){e.preventDefault();document.querySelectorAll(".day.drop").forEach(x=>x!==d&&x.classList.remove("drop"));d.classList.add("drop")}});
+$("cal").addEventListener("dragleave",e=>{const d=e.target.closest(".day");if(d&&!d.contains(e.relatedTarget))d.classList.remove("drop")});
+$("cal").addEventListener("drop",e=>{e.preventDefault();const d=e.target.closest(".day");if(d&&dragId){const t=findS(dragId);if(t&&t.date!==d.dataset.d){t.date=d.dataset.d;changed()}}dragId=null});
+$("cal").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".day.drop").forEach(x=>x.classList.remove("drop"))});
+
+/* ---------- filters ---------- */
+$("people").addEventListener("click",e=>{const b=e.target.closest("[data-who]");if(b){who=b.dataset.who;render()}});
+$("q").addEventListener("input",render);
+
+/* ---------- add form ---------- */
+function pickVal(){return[...document.querySelectorAll("#fWhoList input:checked")].map(i=>i.value)}
+function pickSum(){const v=pickVal();$("fWhoSum").textContent=v.length?v.map(name).join("، "):"Assign crew";$("fWhoSum").classList.toggle("none",!v.length)}
+$("fWhoList").addEventListener("change",pickSum);
+document.addEventListener("click",e=>{if(!e.target.closest("#fWhoBox"))$("fWhoBox").open=false});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();const title=$("fTitle").value.trim();if(!title||!admin)return;
+  const t={id:uid(),title,date:$("fDue").value,who:pickVal(),loc:$("fLoc").value.trim(),call:"",details:"",status:"todo",color:""};
+  data.shoots.push(t);changed();if(t.who.length)notify(t,t.who);
+  $("fTitle").value="";$("fLoc").value="";$("fWhoList").querySelectorAll("input").forEach(i=>i.checked=false);pickSum();$("fWhoBox").open=false;
+  if(t.date){const d=pd(t.date);cm=new Date(d.getFullYear(),d.getMonth(),1);render()}
+});
+
+/* ---------- team ---------- */
+$("memForm").addEventListener("submit",e=>{
+  e.preventDefault();const n=$("mName").value.trim();if(!n)return;const id=uid();
+  data.team.push({id,name:n});contacts[id]={email:$("mEmail").value.trim(),phone:$("mPhone").value.trim()};ls.set("spl-contacts",contacts);
+  $("mName").value=$("mEmail").value=$("mPhone").value="";changed();
+});
+$("members").addEventListener("change",e=>{
+  const r=e.target.closest(".mem");if(!r)return;const id=r.dataset.id,f=e.target.dataset.f,v=e.target.value.trim();
+  if(f==="name"){const m=data.team.find(x=>x.id===id);if(m&&v){m.name=v;changed()}}
+  else{contacts[id]={...(contacts[id]||{}),[f]:v};ls.set("spl-contacts",contacts)}
+});
+$("members").addEventListener("click",e=>{
+  const r=e.target.closest(".mem");if(!r||!e.target.closest("[data-mdel]"))return;const id=r.dataset.id;
+  data.team=data.team.filter(m=>m.id!==id);data.shoots.forEach(t=>t.who=(t.who||[]).filter(x=>x!==id));document.activeElement.blur();changed();
+});
+
+/* ---------- notify ---------- */
+function notify(t,ids){
+  const ms=ids.map(id=>data.team.find(m=>m.id===id)).filter(Boolean);if(!ms.length)return;
+  const due=t.date?pd(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}):"to be confirmed";
+  const link=location.origin+location.pathname+"#shoot-"+t.id;
+  const msg=(n)=>`Hi ${n}, you've been added to a shoot:\n\n*${t.title}*\nShoot date: ${due}${t.call?"\nCall time: "+t.call:""}${t.loc?"\nLocation: "+t.loc:""}\n\nDetails: ${link}`;
+  const emails=ms.map(m=>contacts[m.id]?.email).filter(e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||""));
+  const one=ms.length===1?ms[0]:null,ph=one?(contacts[one.id]?.phone||"").replace(/\D/g,"").replace(/^00/,""):"";
+  const mail=emails.length?`mailto:${emails.join(",")}?subject=${encodeURIComponent("New shoot: "+t.title)}&body=${encodeURIComponent(msg(one?one.name:"team").replace(/\*/g,""))}`:null;
+  flash(`Assigned to ${ms.map(m=>m.name).join("، ")}`,mail,ph.length>=8?`https://wa.me/${ph}?text=${encodeURIComponent(msg(one.name))}`:null);
+}
+let tt;function flash(msg,mail,wa){$("tMsg").textContent=msg;$("tMail").hidden=!mail;if(mail)$("tMail").href=mail;$("tWa").hidden=!wa;if(wa)$("tWa").href=wa;$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>$("toast").style.display="none",mail||wa?15000:5000)}
+$("tX").addEventListener("click",()=>$("toast").style.display="none");
+
+/* ---------- start ---------- */
+applyMode();render();
+(async()=>{
+  if(token&&repo()){const r=await unlock(token);if(r!==true){ls.del("spl-token");await refresh()}}
+  else await refresh();
+})();
+setInterval(()=>{if(!admin&&$("ed").hidden)refresh();else render()},120000);
+}
+</script>
+</body>
+</html>
