@@ -44,13 +44,13 @@ header h1{font-size:clamp(32px,5vw,48px)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line)}
 .dow{font-size:13px;color:var(--mute);padding:8px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .day{min-height:120px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px}
-.admin .day{cursor:pointer}
+.day{cursor:pointer}
 .day.out{background:var(--soft)}.day.out .n{opacity:.45}
 .day .n{font-size:14px;font-weight:600;width:28px;height:28px;display:grid;place-items:center;border-radius:99px;flex:none}
 .day.now .n{background:var(--acc);color:#111}
 .day.drop{outline:2px dashed var(--blue);outline-offset:-3px}
 .ev{font-size:13px;line-height:1.25;padding:4px 6px;border-radius:5px;overflow:hidden;border:0;min-height:0;text-align:start;font-weight:500;background:#fff;color:#111;display:block;width:100%;cursor:pointer}
-.admin .ev{cursor:grab}
+.ev{cursor:grab}
 .ev[data-s=done] .tt{text-decoration:line-through}
 .ev .tt{display:block;font-weight:600}
 .ev b{display:block;font-weight:400;font-size:12px;opacity:.7;margin-top:3px}
@@ -79,6 +79,7 @@ header h1{font-size:clamp(32px,5vw,48px)}
 /* add form */
 .add{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:16px}
 .add form{display:grid;grid-template-columns:minmax(0,3fr) repeat(3,minmax(0,1fr)) auto;gap:8px}
+.add form:not(:has(#fWhoBox:not([hidden]))){grid-template-columns:minmax(0,3fr) repeat(2,minmax(0,1fr)) auto}
 .add button[type=submit]{background:var(--acc);color:#111}
 @media(max-width:900px){.add form{grid-template-columns:repeat(2,minmax(0,1fr))}.add form>:first-child{grid-column:1/-1}}
 .pk{position:relative}
@@ -137,7 +138,7 @@ header h1{font-size:clamp(32px,5vw,48px)}
 #login p{margin:0;color:var(--mute);font-size:15px}
 #login .row{display:flex;gap:8px;justify-content:flex-end}
 #login .go{background:var(--acc);color:#111}
-#lErr{color:var(--red);font-size:14px}
+#lErr{color:var(--mute);font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px)}
 #toast a,#toast button{background:var(--acc);color:#111;min-height:36px;border-radius:8px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
 #toast #tWa{background:#25d366}#toast #tMail{background:#000;color:#fff}
@@ -156,7 +157,7 @@ header h1{font-size:clamp(32px,5vw,48px)}
   <div class="cal-h"><h2 id="calT"></h2><button id="calPrev" aria-label="Previous month">‹</button><button id="calNow">Today</button><button id="calNext" aria-label="Next month">›</button></div>
   <div class="grid" id="calG"></div>
   <div id="undated"></div>
-  <p class="note" id="calNote">Click a shoot to see its details.</p>
+  <p class="note" id="calNote">Click a shoot to open it. Drag a shoot to another day to change its date. Click an empty part of a day to add a shoot on that date.</p>
 </section>
 
 <section class="wrap tools" aria-label="Filters">
@@ -164,10 +165,10 @@ header h1{font-size:clamp(32px,5vw,48px)}
   <input id="q" type="search" placeholder="Search shoots" aria-label="Search shoots">
 </section>
 
-<section class="add" id="addSec" hidden><div class="wrap">
+<section class="add" id="addSec"><div class="wrap">
   <form id="addForm" autocomplete="off">
     <input id="fTitle" placeholder="New shoot, e.g. Stadium BTS" aria-label="Shoot" required>
-    <details class="pk" id="fWhoBox"><summary id="fWhoSum" class="none">Assign crew</summary><div class="pkl" id="fWhoList"></div></details>
+    <details class="pk" id="fWhoBox" hidden><summary id="fWhoSum" class="none">Assign crew</summary><div class="pkl" id="fWhoList"></div></details>
     <input id="fLoc" placeholder="Location" aria-label="Location">
     <input id="fDue" type="date" aria-label="Shoot date">
     <button type="submit">Add shoot</button>
@@ -191,22 +192,22 @@ header h1{font-size:clamp(32px,5vw,48px)}
 <div id="ed" hidden role="dialog" aria-modal="true" aria-label="Shoot"><div class="bar"><div class="wrap"><button data-close>← Calendar</button><img src="spl-logo.png" alt="" width="36" height="39"></div></div><div class="card" id="edc"></div></div>
 
 <div id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lT"><form class="box" id="lForm">
-  <h2 id="lT">Admin editing</h2>
-  <p>Paste your GitHub access key to edit the sheet on this browser. It stays on this device only. See the setup guide for how to make one.</p>
-  <input id="lTok" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="GitHub access key">
+  <h2 id="lT">Admin sign-in</h2>
+  <p>We'll email you a sign-in link. Open it on this device to assign crew and manage the team.</p>
+  <input id="lEmail" type="email" placeholder="Your email" autocomplete="email" aria-label="Email">
   <span id="lErr"></span>
-  <div class="row"><button type="button" id="lCancel">Cancel</button><button class="go" type="submit">Unlock editing</button></div>
+  <div class="row"><button type="button" id="lCancel">Cancel</button><button class="go" type="submit">Send link</button></div>
 </form></div>
 
 <div id="toast" role="status"><span id="tMsg"></span><a id="tMail" target="_blank" rel="noopener">Email</a><a id="tWa" target="_blank" rel="noopener">WhatsApp</a><button class="x" id="tX" aria-label="Close">×</button></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
 /* ---------- settings ---------- */
-// Leave empty to detect automatically on GitHub Pages (https://OWNER.github.io/REPO/).
-// If you use a custom domain, set it like "your-username/spl-prod-sheet".
-const REPO_OVERRIDE = "";
-const DATA_FILE = "data.json";
+const SUPABASE_URL = "https://muazvhxzxmbpvzybzdye.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hIYHpkhBDRiYqxpq6k0eDg_3KX6p7Op"; // publishable key, made to be public
+const ADMIN_EMAIL = "warzonem27@gmail.com";
 
 const STATUS=[["todo","Not started"],["doing","Working on it"],["review","In review"],["stuck","Stuck"],["done","Done"]];
 const COLORS=["#ffe600","#ff8a00","#ff5a5f","#ff4fa3","#a259ff","#5b7cfa","#2ec5ff","#20c997","#7bd148","#8c8c8c"];
@@ -220,84 +221,73 @@ const okc=c=>/^#[0-9a-f]{6}$/i.test(c||"");
 const col=t=>okc(t.color)?t.color:"#ffffff";
 const tc=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#111":"#fff"};
 const today=()=>ymd(new Date());
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let data={team:[],shoots:[]},sha=null,admin=false,token=ls.get("spl-token",""),who="all",cm=new Date(),edId=null,dirty=false,saving=false,saveT=null;
+let data={team:[],shoots:[]},admin=false,who="all",cm=new Date(),edId=null,delArm=false;
 cm=new Date(cm.getFullYear(),cm.getMonth(),1);
 const contacts=ls.get("spl-contacts",{});
 const exp=new Set();
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"implicit"}});
 
-function repo(){
-  if(REPO_OVERRIDE)return REPO_OVERRIDE;
-  const h=location.hostname;if(!h.endsWith(".github.io"))return"";
-  const owner=h.split(".")[0],seg=location.pathname.split("/").filter(Boolean)[0];
-  return owner+"/"+(seg&&!seg.includes(".")?seg:h);
-}
 const name=id=>data.team.find(m=>m.id===id)?.name||"";
 const ws=t=>(t.who||[]).filter(id=>data.team.some(m=>m.id===id));
 const crew=t=>{const n=ws(t).map(id=>name(id).split(" ")[0]);return n.join(n.some(x=>/[؀-ۿ]/.test(x))?"، ":", ")};
 const findS=id=>data.shoots.find(s=>s.id===id);
-
-/* ---------- loading & saving ---------- */
-const b64e=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
-const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
-async function gh(path,opt={}){
-  const r=await fetch(`https://api.github.com/repos/${repo()}${path}`,{...opt,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,...(opt.body?{"Content-Type":"application/json"}:{})}});
-  if(!r.ok){const e=new Error("GitHub "+r.status);e.status=r.status;throw e}
-  return r.json();
-}
-function clean(d){return{team:Array.isArray(d.team)?d.team:[],shoots:Array.isArray(d.shoots)?d.shoots:[]}}
-async function loadPublic(){
-  const r=await fetch(DATA_FILE+"?t="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw new Error("data "+r.status);
-  return clean(await r.json());
-}
-async function loadAdmin(){
-  const j=await gh(`/contents/${DATA_FILE}?t=${Date.now()}`);
-  sha=j.sha;return clean(JSON.parse(b64d(j.content)));
-}
-async function refresh(){
-  try{data=admin?await loadAdmin():await loadPublic();setSync(admin?"Editing · saved to GitHub":"Updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));render();route()}
-  catch(e){setSync(admin&&e.status===401?"Admin key not valid":"Couldn't load the sheet");if(admin&&e.status===401)lock()}
-}
 function setSync(t){$("sync").textContent=t}
-function changed(){dirty=true;setSync("Unsaved changes…");clearTimeout(saveT);saveT=setTimeout(save,1200);render()}
-async function save(){
-  if(!admin||!dirty)return;if(saving){clearTimeout(saveT);saveT=setTimeout(save,800);return}
-  saving=true;dirty=false;setSync("Saving…");
-  const body=JSON.stringify({message:"Update shoots",content:b64e(JSON.stringify(data,null,1)),sha});
-  try{const j=await gh(`/contents/${DATA_FILE}`,{method:"PUT",body});sha=j.content.sha;setSync("Saved · live for everyone in about a minute")}
-  catch(e){
-    if(e.status===409||e.status===422){try{const j=await gh(`/contents/${DATA_FILE}?t=${Date.now()}`);sha=j.sha;dirty=true;saving=false;return save()}catch(_){}}
-    dirty=true;setSync(e.status===401||e.status===403?"Save failed: check your admin key":"Save failed, retrying…");if(e.status!==401&&e.status!==403){clearTimeout(saveT);saveT=setTimeout(save,5000)}
-  }
-  saving=false;
+
+/* ---------- data ---------- */
+async function load(){
+  if(!sb){setSync("Couldn't connect");return}
+  const [a,b]=await Promise.all([sb.from("team").select("*").order("sort").order("name"),sb.from("shoots").select("*")]);
+  if(a.error||b.error){setSync("Couldn't load the sheet");return}
+  data={team:a.data,shoots:b.data};setSync("Live");render();route();
 }
-addEventListener("beforeunload",e=>{if(dirty||saving){e.preventDefault();e.returnValue=""}});
+let lt;const reload=()=>{clearTimeout(lt);lt=setTimeout(load,300)};
+async function upd(id,patch){
+  const t=findS(id);if(t)Object.assign(t,patch);render();
+  setSync("Saving…");const{error}=await sb.from("shoots").update(patch).eq("id",id);
+  if(error){setSync("Couldn't save");flash(error.message.includes("admin")?"Only the admin can assign crew":"Couldn't save, try again");reload()}else setSync("Saved")
+}
+async function add(t){
+  data.shoots.push(t);render();setSync("Saving…");
+  const{error}=await sb.from("shoots").insert(t);
+  if(error){setSync("Couldn't save");flash("Couldn't add the shoot");reload()}else setSync("Saved")
+}
+async function del(id){
+  data.shoots=data.shoots.filter(x=>x.id!==id);render();
+  const{error}=await sb.from("shoots").delete().eq("id",id);
+  if(error){flash("Couldn't delete");reload()}else setSync("Saved")
+}
+async function teamOp(op){const{error}=await op;if(error)flash("Couldn't save the team");reload()}
 
 /* ---------- admin ---------- */
-async function unlock(tok){
-  token=tok;
-  try{const r=await gh("");if(!r.permissions?.push)throw Object.assign(new Error("no push"),{status:403});
-    admin=true;ls.set("spl-token",tok);applyMode();await refresh();return true}
-  catch(e){admin=false;token="";applyMode();return e.status===401?"That key isn't valid.":e.status===404?"Can't find the repository "+(repo()||"(not on GitHub Pages)")+" with this key.":e.status===403?"This key can't edit the repository.":"Couldn't reach GitHub."}
+async function checkAdmin(){
+  const{data:{session}}=await sb.auth.getSession();
+  admin=(session?.user?.email||"").toLowerCase()===ADMIN_EMAIL;applyMode();render();
+  if(edId)fillEd();
 }
-function lock(){admin=false;token="";ls.del("spl-token");applyMode();refresh()}
 function applyMode(){
   document.body.classList.toggle("admin",admin);
-  $("addSec").hidden=$("teamSec").hidden=!admin;
-  $("adminBtn").textContent=admin?"Editing · Lock":"Admin";$("adminBtn").classList.toggle("on",admin);
-  $("calNote").textContent=admin?"Click a shoot to edit it. Drag a shoot to another day to change its date. Click an empty part of a day to add a shoot on that date.":"Click a shoot to see its details.";
+  $("teamSec").hidden=!admin;$("fWhoBox").hidden=!admin;
+  $("adminBtn").textContent=admin?"Admin · Sign out":"Admin";$("adminBtn").classList.toggle("on",admin);
 }
-$("adminBtn").addEventListener("click",()=>{if(admin){lock();return}if(!repo()){flash("Editing works once the site is on GitHub Pages.");return}$("lErr").textContent="";$("login").hidden=false;$("lTok").focus()});
+$("adminBtn").addEventListener("click",async()=>{
+  if(admin){await sb.auth.signOut();admin=false;applyMode();render();if(edId)fillEd();return}
+  $("lErr").textContent="";$("lEmail").value=ADMIN_EMAIL;$("login").hidden=false;$("lEmail").focus()
+});
 $("lCancel").addEventListener("click",()=>$("login").hidden=true);
-$("lForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("lTok").value.trim();if(!t)return;$("lErr").textContent="Checking…";const r=await unlock(t);if(r===true){$("login").hidden=true;$("lTok").value=""}else $("lErr").textContent=r});
+$("lForm").addEventListener("submit",async e=>{
+  e.preventDefault();const email=$("lEmail").value.trim().toLowerCase();if(!email)return;
+  if(email!==ADMIN_EMAIL){$("lErr").textContent="Only the admin can sign in here.";return}
+  $("lErr").textContent="Sending…";
+  const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  $("lErr").textContent=error?"Couldn't send the link: "+error.message:"Check your email and open the link on this device."
+});
 
 /* ---------- render ---------- */
 function render(){
   if(document.activeElement?.closest?.("#members"))return;
   const t0=today();
-  const cnt=id=>data.shoots.filter(t=>t.status!=="done"&&ws(t).includes(id)).length;
   if(who!=="all"&&!data.team.some(m=>m.id===who))who="all";
   $("people").innerHTML=[["all","Everyone"],...data.team.map(m=>[m.id,m.name])].map(([id,l])=>`<button class="chip" data-who="${esc(id)}" aria-pressed="${who===id}">${esc(l)}</button>`).join("");
   const q=$("q").value.trim().toLowerCase();
@@ -310,16 +300,16 @@ function render(){
   let h=[...Array(7)].map((_,i)=>`<div class="dow">${new Date(2024,0,7+i).toLocaleDateString("en-GB",{weekday:"short"})}</div>`).join("");
   for(let i=0;i<weeks*7;i++){
     const dd=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(dd);
-    const list=vis.filter(t=>t.date===k).sort((a,b)=>(a.status==="done")-(b.status==="done"));
+    const list=vis.filter(t=>t.date===k).sort((a,b)=>(a.status==="done")-(b.status==="done")||String(a.created_at||"").localeCompare(String(b.created_at||"")));
     const shown=exp.has(k)?list:list.slice(0,3),c0=shown.length?col(shown[0]):null;
     h+=`<div class="day${dd.getMonth()!==m?" out":""}${k===t0?" now":""}${c0?" has":""}" data-d="${k}"${c0?` style="background:${c0};color:${tc(c0)}"`:""}><span class="n">${dd.getDate()}</span>${shown.map(chip).join("")}${list.length>3?`<button class="more" data-more="${k}">${exp.has(k)?"Show less":`+${list.length-3} more`}</button>`:""}</div>`;
   }
   $("calG").innerHTML=h;
   const nd=vis.filter(t=>!t.date&&t.status!=="done");
-  $("undated").innerHTML=nd.length?`<h3>No shoot date yet (${nd.length})${admin?" · drag onto a day to schedule":""}</h3>`+nd.map(chip).join(""):"";
+  $("undated").innerHTML=nd.length?`<h3>No shoot date yet (${nd.length}) · drag onto a day to schedule</h3>`+nd.map(chip).join(""):"";
 
   const keep=pickVal();
-  $("fWhoList").innerHTML=data.team.length?data.team.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"${keep.includes(m.id)?" checked":""}> ${esc(m.name)}</label>`).join(""):'<span class="note" style="padding:8px">Add people under Team members</span>';
+  $("fWhoList").innerHTML=data.team.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"${keep.includes(m.id)?" checked":""}> ${esc(m.name)}</label>`).join("");
   pickSum();
   $("members").innerHTML=data.team.map(m=>{const c=contacts[m.id]||{};return`<div class="mem" data-id="${esc(m.id)}"><input value="${esc(m.name)}" data-f="name" aria-label="Name"><input type="email" value="${esc(c.email||"")}" data-f="email" placeholder="Email" aria-label="Email"><input type="tel" value="${esc(c.phone||"")}" data-f="phone" placeholder="WhatsApp" aria-label="WhatsApp number"><button class="del" data-mdel aria-label="Remove ${esc(m.name)}">×</button></div>`}).join("");
   $("teamBox").querySelector("summary").textContent=`Team members (${data.team.length})`;
@@ -327,7 +317,7 @@ function render(){
 }
 function chip(t){
   const nm=crew(t),c=col(t);
-  return`<button class="ev" draggable="${admin}" data-id="${esc(t.id)}" data-s="${esc(t.status)}" style="background:${c};color:${tc(c)}" title="${esc(t.title)}${nm?" · "+esc(nm):""}${t.loc?" · "+esc(t.loc):""}"><span class="tt" dir="auto">${esc(t.title)}</span>${nm?`<b dir="auto">${esc(nm)}</b>`:""}${t.loc?`<i class="lc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(t.loc)}</i>`:""}</button>`;
+  return`<button class="ev" draggable="true" data-id="${esc(t.id)}" data-s="${esc(t.status)}" style="background:${c};color:${tc(c)}" title="${esc(t.title)}${nm?" · "+esc(nm):""}${t.loc?" · "+esc(t.loc):""}"><span class="tt" dir="auto">${esc(t.title)}</span>${nm?`<b dir="auto">${esc(nm)}</b>`:""}${t.loc?`<i class="lc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(t.loc)}</i>`:""}</button>`;
 }
 
 /* ---------- shoot page ---------- */
@@ -335,43 +325,41 @@ function route(){const m=/^#shoot-([A-Za-z0-9-]+)$/.exec(location.hash);if(m&&fi
 addEventListener("hashchange",route);
 function goTo(id){const t=findS(id);if(!t)return;if(t.date){const d=pd(t.date);cm=new Date(d.getFullYear(),d.getMonth(),1);render()}
   if(location.hash!=="#shoot-"+id)location.hash="shoot-"+id;else openEd(id)}
-function openEd(id){edId=id;fillEd();$("ed").hidden=false;$("ed").scrollTop=0;document.body.style.overflow="hidden"}
+function openEd(id){edId=id;delArm=false;fillEd();$("ed").hidden=false;$("ed").scrollTop=0;document.body.style.overflow="hidden"}
 function closeEd(){if(location.hash.startsWith("#shoot-"))history.pushState("",document.title,location.pathname+location.search);hideEd()}
 function hideEd(){if($("ed").contains(document.activeElement))document.activeElement.blur();$("ed").hidden=true;edId=null;document.body.style.overflow="";render()}
 function fillEd(){
   const t=findS(edId);if(!t){hideEd();return}
   const st=STATUS.find(x=>x[0]===t.status)?.[1]||"";
   const dateTxt=t.date?pd(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"No shoot date yet";
-  const meta=`<div class="meta"><span>${esc(st)}</span><span>${esc(dateTxt)}</span>${t.call?`<span>Call ${esc(t.call)}</span>`:""}${t.loc?`<span dir="auto">${esc(t.loc)}</span>`:""}</div>`;
-  if(!admin){
-    $("edc").innerHTML=`<h2 dir="auto">${esc(t.title)}</h2>${meta}
-<div class="f">Crew<div class="ppl">${ws(t).map(id=>`<span dir="auto">${esc(name(id))}</span>`).join("")||'<span>Not assigned yet</span>'}</div></div>
-${t.details?`<div class="f">Details<div class="dt" dir="auto">${esc(t.details)}</div></div>`:""}
-<div class="act"><span></span><button class="ok" data-close>Back to calendar</button></div>`;return}
   const sel=(arr,v)=>arr.map(([k,l])=>`<option value="${k}"${k===v?" selected":""}>${l}</option>`).join("");
-  $("edc").innerHTML=`<input class="tin" data-f="title" value="${esc(t.title)}" aria-label="Shoot name" dir="auto">${meta}
+  const crewHtml=admin
+    ?data.team.map(m=>`<label><input type="checkbox" data-as="${esc(m.id)}"${ws(t).includes(m.id)?" checked":""}>${esc(m.name)}</label>`).join("")
+    :ws(t).map(id=>`<span dir="auto">${esc(name(id))}</span>`).join("")||"<span>Not assigned yet</span>";
+  $("edc").innerHTML=`<input class="tin" data-f="title" value="${esc(t.title)}" aria-label="Shoot name" dir="auto">
+<div class="meta"><span>${esc(st)}</span><span>${esc(dateTxt)}</span>${t.call?`<span>Call ${esc(t.call)}</span>`:""}${t.loc?`<span dir="auto">${esc(t.loc)}</span>`:""}</div>
 <div class="two"><label class="f">Location<input data-f="loc" value="${esc(t.loc||"")}" placeholder="e.g. Kingdom Arena, Riyadh" dir="auto"></label><label class="f">Call time<input type="time" data-f="call" value="${esc(t.call||"")}"></label></div>
 <label class="f">Details<textarea data-f="details" rows="8" placeholder="Brief, shot list, equipment, contacts, links…" dir="auto">${esc(t.details||"")}</textarea></label>
-<div class="f">Crew<div class="ppl">${data.team.map(m=>`<label><input type="checkbox" data-as="${esc(m.id)}"${ws(t).includes(m.id)?" checked":""}>${esc(m.name)}</label>`).join("")}</div></div>
+<div class="f">Crew${admin?"":" · assigned by the admin"}<div class="ppl">${crewHtml}</div></div>
 <div class="f">Colour on the calendar<div class="sw"><button class="swb auto${okc(t.color)?"":" on"}" data-c="">Default</button>${COLORS.map(c=>`<button class="swb${t.color===c?" on":""}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}<label class="swb cu${okc(t.color)&&!COLORS.includes(t.color)?" on":""}" aria-label="Custom colour" style="${okc(t.color)&&!COLORS.includes(t.color)?"background:"+t.color:""}">+<input type="color" data-cc value="${okc(t.color)?t.color:"#ffe600"}"></label></div></div>
 <div class="two"><label class="f">Shoot date<input type="date" data-f="date" value="${esc(t.date||"")}"></label><label class="f">Status<select data-f="status">${sel(STATUS,t.status)}</select></label></div>
-<div class="act"><button class="dl" data-dl>Delete shoot</button><button class="ok" data-close>Back to calendar</button></div>`;
+<div class="act"><button class="dl" data-dl>${delArm?"Tap again to delete":"Delete shoot"}</button><button class="ok" data-close>Back to calendar</button></div>`;
 }
 $("ed").addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){closeEd();return}
-  const t=findS(edId);if(!t||!admin)return;
-  const sw=e.target.closest("[data-c]");if(sw){t.color=sw.dataset.c;changed();fillEd();return}
-  if(e.target.closest("[data-dl]")){data.shoots=data.shoots.filter(x=>x.id!==t.id);changed();closeEd()}
+  const t=findS(edId);if(!t)return;
+  const sw=e.target.closest("[data-c]");if(sw){upd(t.id,{color:sw.dataset.c});fillEd();return}
+  if(e.target.closest("[data-dl]")){if(!delArm){delArm=true;fillEd();return}del(t.id);closeEd()}
 });
 $("ed").addEventListener("change",e=>{
-  const t=findS(edId);if(!t||!admin)return;
-  if(e.target.dataset.cc!==undefined){t.color=e.target.value;changed();fillEd();return}
-  if(e.target.dataset.as){const id=e.target.dataset.as,cur=ws(t);t.who=e.target.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id);changed();if(e.target.checked)notify(t,[id]);return}
+  const t=findS(edId);if(!t)return;
+  if(e.target.dataset.cc!==undefined){upd(t.id,{color:e.target.value});fillEd();return}
+  if(e.target.dataset.as){if(!admin)return;const id=e.target.dataset.as,cur=ws(t);const nw=e.target.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id);upd(t.id,{who:nw});if(e.target.checked)notify(t,[id]);return}
   const f=e.target.dataset.f;if(!f)return;let v=e.target.value;
   if(f==="title"){v=v.trim();if(!v){e.target.value=t.title;return}}if(f==="loc")v=v.trim();
-  t[f]=v;changed();
+  if(t[f]!==v)upd(t.id,{[f]:v});
 });
-let dT;$("ed").addEventListener("input",e=>{if(e.target.dataset.f!=="details"||!admin)return;const t=findS(edId),v=e.target.value;clearTimeout(dT);if(t)dT=setTimeout(()=>{if(t.details!==v){t.details=v;changed()}},800)});
+let dT;$("ed").addEventListener("input",e=>{if(e.target.dataset.f!=="details")return;const t=findS(edId),v=e.target.value;clearTimeout(dT);if(t)dT=setTimeout(()=>{if(t.details!==v)upd(t.id,{details:v})},900)});
 $("ed").addEventListener("keydown",e=>{if(e.key==="Escape")closeEd();if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox")e.target.blur()});
 
 /* ---------- calendar events ---------- */
@@ -383,13 +371,13 @@ $("cal").addEventListener("click",e=>{
   const mo=e.target.closest("[data-more]");if(mo){const k=mo.dataset.more;exp.has(k)?exp.delete(k):exp.add(k);render();return}
   const ev=e.target.closest(".ev");if(ev){goTo(ev.dataset.id);return}
   const d=e.target.closest(".day");
-  if(d&&admin){$("fDue").value=d.dataset.d;$("addForm").scrollIntoView({block:"center",behavior:"smooth"});$("fTitle").focus({preventScroll:true})}
+  if(d){$("fDue").value=d.dataset.d;$("addForm").scrollIntoView({block:"center",behavior:"smooth"});$("fTitle").focus({preventScroll:true})}
 });
 let dragId=null;
-$("cal").addEventListener("dragstart",e=>{const ev=e.target.closest(".ev");if(ev&&admin){dragId=ev.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}});
+$("cal").addEventListener("dragstart",e=>{const ev=e.target.closest(".ev");if(ev){dragId=ev.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}});
 $("cal").addEventListener("dragover",e=>{const d=e.target.closest(".day");if(d&&dragId){e.preventDefault();document.querySelectorAll(".day.drop").forEach(x=>x!==d&&x.classList.remove("drop"));d.classList.add("drop")}});
 $("cal").addEventListener("dragleave",e=>{const d=e.target.closest(".day");if(d&&!d.contains(e.relatedTarget))d.classList.remove("drop")});
-$("cal").addEventListener("drop",e=>{e.preventDefault();const d=e.target.closest(".day");if(d&&dragId){const t=findS(dragId);if(t&&t.date!==d.dataset.d){t.date=d.dataset.d;changed()}}dragId=null});
+$("cal").addEventListener("drop",e=>{e.preventDefault();const d=e.target.closest(".day");if(d&&dragId){const t=findS(dragId);if(t&&t.date!==d.dataset.d)upd(t.id,{date:d.dataset.d})}dragId=null});
 $("cal").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".day.drop").forEach(x=>x.classList.remove("drop"))});
 
 /* ---------- filters ---------- */
@@ -402,27 +390,29 @@ function pickSum(){const v=pickVal();$("fWhoSum").textContent=v.length?v.map(nam
 $("fWhoList").addEventListener("change",pickSum);
 document.addEventListener("click",e=>{if(!e.target.closest("#fWhoBox"))$("fWhoBox").open=false});
 $("addForm").addEventListener("submit",e=>{
-  e.preventDefault();const title=$("fTitle").value.trim();if(!title||!admin)return;
-  const t={id:uid(),title,date:$("fDue").value,who:pickVal(),loc:$("fLoc").value.trim(),call:"",details:"",status:"todo",color:""};
-  data.shoots.push(t);changed();if(t.who.length)notify(t,t.who);
+  e.preventDefault();const title=$("fTitle").value.trim();if(!title)return;
+  const t={id:uid(),title,date:$("fDue").value,who:admin?pickVal():[],loc:$("fLoc").value.trim(),call:"",details:"",status:"todo",color:""};
+  add(t);if(t.who.length)notify(t,t.who);
   $("fTitle").value="";$("fLoc").value="";$("fWhoList").querySelectorAll("input").forEach(i=>i.checked=false);pickSum();$("fWhoBox").open=false;
   if(t.date){const d=pd(t.date);cm=new Date(d.getFullYear(),d.getMonth(),1);render()}
 });
 
-/* ---------- team ---------- */
+/* ---------- team (admin) ---------- */
 $("memForm").addEventListener("submit",e=>{
-  e.preventDefault();const n=$("mName").value.trim();if(!n)return;const id=uid();
-  data.team.push({id,name:n});contacts[id]={email:$("mEmail").value.trim(),phone:$("mPhone").value.trim()};ls.set("spl-contacts",contacts);
-  $("mName").value=$("mEmail").value=$("mPhone").value="";changed();
+  e.preventDefault();const n=$("mName").value.trim();if(!n||!admin)return;const id=uid();
+  contacts[id]={email:$("mEmail").value.trim(),phone:$("mPhone").value.trim()};ls.set("spl-contacts",contacts);
+  teamOp(sb.from("team").insert({id,name:n,sort:data.team.length+1}));
+  $("mName").value=$("mEmail").value=$("mPhone").value="";
 });
 $("members").addEventListener("change",e=>{
-  const r=e.target.closest(".mem");if(!r)return;const id=r.dataset.id,f=e.target.dataset.f,v=e.target.value.trim();
-  if(f==="name"){const m=data.team.find(x=>x.id===id);if(m&&v){m.name=v;changed()}}
+  const r=e.target.closest(".mem");if(!r||!admin)return;const id=r.dataset.id,f=e.target.dataset.f,v=e.target.value.trim();
+  if(f==="name"){if(v)teamOp(sb.from("team").update({name:v}).eq("id",id))}
   else{contacts[id]={...(contacts[id]||{}),[f]:v};ls.set("spl-contacts",contacts)}
 });
-$("members").addEventListener("click",e=>{
-  const r=e.target.closest(".mem");if(!r||!e.target.closest("[data-mdel]"))return;const id=r.dataset.id;
-  data.team=data.team.filter(m=>m.id!==id);data.shoots.forEach(t=>t.who=(t.who||[]).filter(x=>x!==id));document.activeElement.blur();changed();
+$("members").addEventListener("click",async e=>{
+  const r=e.target.closest(".mem");if(!r||!e.target.closest("[data-mdel]")||!admin)return;const id=r.dataset.id;
+  for(const t of data.shoots.filter(t=>(t.who||[]).includes(id)))await sb.from("shoots").update({who:t.who.filter(x=>x!==id)}).eq("id",t.id);
+  teamOp(sb.from("team").delete().eq("id",id));
 });
 
 /* ---------- notify ---------- */
@@ -430,7 +420,7 @@ function notify(t,ids){
   const ms=ids.map(id=>data.team.find(m=>m.id===id)).filter(Boolean);if(!ms.length)return;
   const due=t.date?pd(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}):"to be confirmed";
   const link=location.origin+location.pathname+"#shoot-"+t.id;
-  const msg=(n)=>`Hi ${n}, you've been added to a shoot:\n\n*${t.title}*\nShoot date: ${due}${t.call?"\nCall time: "+t.call:""}${t.loc?"\nLocation: "+t.loc:""}\n\nDetails: ${link}`;
+  const msg=n=>`Hi ${n}, you've been added to a shoot:\n\n*${t.title}*\nShoot date: ${due}${t.call?"\nCall time: "+t.call:""}${t.loc?"\nLocation: "+t.loc:""}\n\nDetails: ${link}`;
   const emails=ms.map(m=>contacts[m.id]?.email).filter(e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||""));
   const one=ms.length===1?ms[0]:null,ph=one?(contacts[one.id]?.phone||"").replace(/\D/g,"").replace(/^00/,""):"";
   const mail=emails.length?`mailto:${emails.join(",")}?subject=${encodeURIComponent("New shoot: "+t.title)}&body=${encodeURIComponent(msg(one?one.name:"team").replace(/\*/g,""))}`:null;
@@ -441,11 +431,12 @@ $("tX").addEventListener("click",()=>$("toast").style.display="none");
 
 /* ---------- start ---------- */
 applyMode();render();
-(async()=>{
-  if(token&&repo()){const r=await unlock(token);if(r!==true){ls.del("spl-token");await refresh()}}
-  else await refresh();
-})();
-setInterval(()=>{if(!admin&&$("ed").hidden)refresh();else render()},120000);
+if(sb){
+  sb.auth.onAuthStateChange(()=>checkAdmin());
+  checkAdmin().then(load);
+  sb.channel("sheet").on("postgres_changes",{event:"*",schema:"public",table:"shoots"},reload).on("postgres_changes",{event:"*",schema:"public",table:"team"},reload).subscribe();
+  addEventListener("focus",reload);
+}else setSync("Couldn't connect");
 }
 </script>
 </body>
