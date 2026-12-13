@@ -192,11 +192,11 @@ header h1{font-size:clamp(32px,5vw,48px)}
 <div id="ed" hidden role="dialog" aria-modal="true" aria-label="Shoot"><div class="bar"><div class="wrap"><button data-close>← Calendar</button><img src="spl-logo.png" alt="" width="36" height="39"></div></div><div class="card" id="edc"></div></div>
 
 <div id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lT"><form class="box" id="lForm">
-  <h2 id="lT">Admin sign-in</h2>
-  <p>We'll email you a sign-in link. Open it on this device to assign crew and manage the team.</p>
-  <input id="lEmail" type="email" placeholder="Your email" autocomplete="email" aria-label="Email">
+  <h2 id="lT">Admin</h2>
+  <p>Enter the admin passcode. This device stays admin until you sign out.</p>
+  <input id="lEmail" type="password" inputmode="numeric" placeholder="Passcode" autocomplete="off" aria-label="Passcode">
   <span id="lErr"></span>
-  <div class="row"><button type="button" id="lCancel">Cancel</button><button class="go" type="submit">Send link</button></div>
+  <div class="row"><button type="button" id="lCancel">Cancel</button><button class="go" type="submit">Unlock</button></div>
 </form></div>
 
 <div id="toast" role="status"><span id="tMsg"></span><a id="tMail" target="_blank" rel="noopener">Email</a><a id="tWa" target="_blank" rel="noopener">WhatsApp</a><button class="x" id="tX" aria-label="Close">×</button></div>
@@ -207,7 +207,6 @@ header h1{font-size:clamp(32px,5vw,48px)}
 /* ---------- settings ---------- */
 const SUPABASE_URL = "https://muazvhxzxmbpvzybzdye.supabase.co";
 const SUPABASE_KEY = "sb_publishable_hIYHpkhBDRiYqxpq6k0eDg_3KX6p7Op"; // publishable key, made to be public
-const ADMIN_EMAIL = "warzonem27@gmail.com";
 
 const STATUS=[["todo","Not started"],["doing","Working on it"],["review","In review"],["stuck","Stuck"],["done","Done"]];
 const COLORS=["#ffe600","#ff8a00","#ff5a5f","#ff4fa3","#a259ff","#5b7cfa","#2ec5ff","#20c997","#7bd148","#8c8c8c"];
@@ -223,11 +222,11 @@ const tc=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)
 const today=()=>ymd(new Date());
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let data={team:[],shoots:[]},admin=false,who="all",cm=new Date(),edId=null,delArm=false;
+let data={team:[],shoots:[]},admin=false,code=ls.get("spl-admin-code",""),who="all",cm=new Date(),edId=null,delArm=false;
 cm=new Date(cm.getFullYear(),cm.getMonth(),1);
 const contacts=ls.get("spl-contacts",{});
 const exp=new Set();
-const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"implicit"}});
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
 
 const name=id=>data.team.find(m=>m.id===id)?.name||"";
 const ws=t=>(t.who||[]).filter(id=>data.team.some(m=>m.id===id));
@@ -262,27 +261,33 @@ async function teamOp(op){const{error}=await op;if(error)flash("Couldn't save th
 
 /* ---------- admin ---------- */
 async function checkAdmin(){
-  const{data:{session}}=await sb.auth.getSession();
-  admin=(session?.user?.email||"").toLowerCase()===ADMIN_EMAIL;applyMode();render();
-  if(edId)fillEd();
+  if(code){const{data:ok}=await sb.rpc("admin_ok",{p_code:code});admin=ok===true;if(!admin){code="";ls.set("spl-admin-code","")}}
+  else admin=false;
+  applyMode();render();if(edId)fillEd();
 }
 function applyMode(){
   document.body.classList.toggle("admin",admin);
   $("teamSec").hidden=!admin;$("fWhoBox").hidden=!admin;
   $("adminBtn").textContent=admin?"Admin · Sign out":"Admin";$("adminBtn").classList.toggle("on",admin);
 }
-$("adminBtn").addEventListener("click",async()=>{
-  if(admin){await sb.auth.signOut();admin=false;applyMode();render();if(edId)fillEd();return}
-  $("lErr").textContent="";$("lEmail").value=ADMIN_EMAIL;$("login").hidden=false;$("lEmail").focus()
+$("adminBtn").addEventListener("click",()=>{
+  if(admin){admin=false;code="";ls.set("spl-admin-code","");applyMode();render();if(edId)fillEd();return}
+  $("lErr").textContent="";$("lEmail").value="";$("login").hidden=false;$("lEmail").focus()
 });
 $("lCancel").addEventListener("click",()=>$("login").hidden=true);
 $("lForm").addEventListener("submit",async e=>{
-  e.preventDefault();const email=$("lEmail").value.trim().toLowerCase();if(!email)return;
-  if(email!==ADMIN_EMAIL){$("lErr").textContent="Only the admin can sign in here.";return}
-  $("lErr").textContent="Sending…";
-  const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
-  $("lErr").textContent=error?"Couldn't send the link: "+error.message:"Check your email and open the link on this device."
+  e.preventDefault();const c=$("lEmail").value.trim();if(!c)return;
+  $("lErr").textContent="Checking…";
+  const{data:ok,error}=await sb.rpc("admin_ok",{p_code:c});
+  if(error){$("lErr").textContent="Couldn't check, try again.";return}
+  if(!ok){$("lErr").textContent="Wrong passcode.";return}
+  code=c;ls.set("spl-admin-code",c);admin=true;$("login").hidden=true;applyMode();render();if(edId)fillEd();
 });
+async function setCrew(id,nw){
+  const t=findS(id);if(t)t.who=nw;render();setSync("Saving…");
+  const{error}=await sb.rpc("set_crew",{p_code:code,p_id:id,p_who:nw});
+  if(error){setSync("Couldn't save");flash("Couldn't assign crew");reload()}else setSync("Saved")
+}
 
 /* ---------- render ---------- */
 function render(){
@@ -354,7 +359,7 @@ $("ed").addEventListener("click",e=>{
 $("ed").addEventListener("change",e=>{
   const t=findS(edId);if(!t)return;
   if(e.target.dataset.cc!==undefined){upd(t.id,{color:e.target.value});fillEd();return}
-  if(e.target.dataset.as){if(!admin)return;const id=e.target.dataset.as,cur=ws(t);const nw=e.target.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id);upd(t.id,{who:nw});if(e.target.checked)notify(t,[id]);return}
+  if(e.target.dataset.as){if(!admin)return;const id=e.target.dataset.as,cur=ws(t);const nw=e.target.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id);setCrew(t.id,nw);if(e.target.checked)notify(t,[id]);return}
   const f=e.target.dataset.f;if(!f)return;let v=e.target.value;
   if(f==="title"){v=v.trim();if(!v){e.target.value=t.title;return}}if(f==="loc")v=v.trim();
   if(t[f]!==v)upd(t.id,{[f]:v});
@@ -391,8 +396,9 @@ $("fWhoList").addEventListener("change",pickSum);
 document.addEventListener("click",e=>{if(!e.target.closest("#fWhoBox"))$("fWhoBox").open=false});
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();const title=$("fTitle").value.trim();if(!title)return;
-  const t={id:uid(),title,date:$("fDue").value,who:admin?pickVal():[],loc:$("fLoc").value.trim(),call:"",details:"",status:"todo",color:""};
-  add(t);if(t.who.length)notify(t,t.who);
+  const crewSel=admin?pickVal():[];
+  const t={id:uid(),title,date:$("fDue").value,who:[],loc:$("fLoc").value.trim(),call:"",details:"",status:"todo",color:""};
+  add(t).then(()=>{if(crewSel.length){setCrew(t.id,crewSel);notify(t,crewSel)}});
   $("fTitle").value="";$("fLoc").value="";$("fWhoList").querySelectorAll("input").forEach(i=>i.checked=false);pickSum();$("fWhoBox").open=false;
   if(t.date){const d=pd(t.date);cm=new Date(d.getFullYear(),d.getMonth(),1);render()}
 });
@@ -401,18 +407,17 @@ $("addForm").addEventListener("submit",e=>{
 $("memForm").addEventListener("submit",e=>{
   e.preventDefault();const n=$("mName").value.trim();if(!n||!admin)return;const id=uid();
   contacts[id]={email:$("mEmail").value.trim(),phone:$("mPhone").value.trim()};ls.set("spl-contacts",contacts);
-  teamOp(sb.from("team").insert({id,name:n,sort:data.team.length+1}));
+  teamOp(sb.rpc("team_save",{p_code:code,p_id:id,p_name:n,p_sort:data.team.length+1}));
   $("mName").value=$("mEmail").value=$("mPhone").value="";
 });
 $("members").addEventListener("change",e=>{
   const r=e.target.closest(".mem");if(!r||!admin)return;const id=r.dataset.id,f=e.target.dataset.f,v=e.target.value.trim();
-  if(f==="name"){if(v)teamOp(sb.from("team").update({name:v}).eq("id",id))}
+  if(f==="name"){const m=data.team.find(x=>x.id===id);if(v&&m)teamOp(sb.rpc("team_save",{p_code:code,p_id:id,p_name:v,p_sort:m.sort||0}))}
   else{contacts[id]={...(contacts[id]||{}),[f]:v};ls.set("spl-contacts",contacts)}
 });
 $("members").addEventListener("click",async e=>{
   const r=e.target.closest(".mem");if(!r||!e.target.closest("[data-mdel]")||!admin)return;const id=r.dataset.id;
-  for(const t of data.shoots.filter(t=>(t.who||[]).includes(id)))await sb.from("shoots").update({who:t.who.filter(x=>x!==id)}).eq("id",t.id);
-  teamOp(sb.from("team").delete().eq("id",id));
+  teamOp(sb.rpc("team_delete",{p_code:code,p_id:id}));
 });
 
 /* ---------- notify ---------- */
@@ -432,7 +437,6 @@ $("tX").addEventListener("click",()=>$("toast").style.display="none");
 /* ---------- start ---------- */
 applyMode();render();
 if(sb){
-  sb.auth.onAuthStateChange(()=>checkAdmin());
   checkAdmin().then(load);
   sb.channel("sheet").on("postgres_changes",{event:"*",schema:"public",table:"shoots"},reload).on("postgres_changes",{event:"*",schema:"public",table:"team"},reload).subscribe();
   addEventListener("focus",reload);
